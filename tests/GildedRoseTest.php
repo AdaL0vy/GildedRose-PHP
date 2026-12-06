@@ -173,6 +173,22 @@ final class GildedRoseTest extends TestCase
         (new GildedRose([]))->updateQuality();
     }
 
+    public function testANullItemIsRejected(): void
+    {
+        $this->expectException(\TypeError::class);
+
+        // @phpstan-ignore-next-line (invalid input on purpose)
+        (new GildedRose([null]))->updateQuality();
+    }
+
+    public function testAnInventoryThatIsNotAnArrayIsRejected(): void
+    {
+        $this->expectException(\TypeError::class);
+
+        // @phpstan-ignore-next-line (invalid input on purpose)
+        new GildedRose(null);
+    }
+
     private function assertItemUpdatesTo(
         string $name,
         int $sellIn,
