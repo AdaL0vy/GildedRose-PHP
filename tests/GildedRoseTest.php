@@ -20,6 +20,7 @@ final class GildedRoseTest extends TestCase
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
     private const BACKSTAGE = 'Backstage passes to a TAFKAL80ETC concert';
     private const NORMAL = '+5 Dexterity Vest';
+    private const CONJURED = 'Conjured Mana Cake';
 
     /**
      * @dataProvider normalItemCases
@@ -103,6 +104,37 @@ final class GildedRoseTest extends TestCase
         yield 'quality never exceeds 50 (+1)' => [15, 50, 14, 50];
         yield 'quality never exceeds 50 (+2)' => [10, 49, 9, 50];
         yield 'quality never exceeds 50 (+3)' => [5, 48, 4, 50];
+    }
+
+    /**
+     * @dataProvider conjuredItemCases
+     */
+    public function testConjuredItem(int $sellIn, int $quality, int $expectedSellIn, int $expectedQuality): void
+    {
+        $this->assertItemUpdatesTo(self::CONJURED, $sellIn, $quality, $expectedSellIn, $expectedQuality);
+    }
+
+    /**
+     * @return iterable<string, array{int, int, int, int}>
+     */
+    public static function conjuredItemCases(): iterable
+    {
+        yield 'loses 2 quality per day' => [10, 20, 9, 18];
+        yield 'loses 4 quality once the sell-by date has passed' => [0, 20, -1, 16];
+        yield 'keeps losing 4 quality when already expired' => [-3, 20, -4, 16];
+        yield 'quality is never negative (1 left)' => [5, 1, 4, 0];
+        yield 'quality is never negative (0 left)' => [5, 0, 4, 0];
+        yield 'quality is never negative on the sell-by date' => [0, 3, -1, 0];
+    }
+
+    public function testAnyItemWhoseNameStartsWithConjuredWordIsConjured(): void
+    {
+        $this->assertItemUpdatesTo('Conjured Elixir of the Mongoose', 5, 10, 4, 8);
+    }
+
+    public function testANameMerelyStartingWithTheSameLettersIsNotConjured(): void
+    {
+        $this->assertItemUpdatesTo('Conjuredxyz', 5, 10, 4, 9);
     }
 
     public function testEachItemOfTheInventoryIsUpdatedIndependently(): void
